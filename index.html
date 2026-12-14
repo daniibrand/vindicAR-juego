@@ -2,8 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content">
 <title>VindicAR</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VindicAR">
+<meta name="theme-color" content="#0d0a08">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="VindicAR: juego de rol de acción en pixel art para celular, al estilo Diablo 2. Elegís guerrero, arquero o mago y recorrés diez provincias argentinas de sur a norte cazando fauna autóctona. Tiene cofres ocultos, pesos para el mercado, equipo de seis piezas y fusión de tres objetos iguales en uno mejor. RPG, MMORPG, hack and slash.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -20,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <canvas id="c"></canvas>
 
 <style>
-#hud{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:none;justify-content:space-between;pointer-events:none;gap:8px}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:none;justify-content:space-between;pointer-events:none;gap:8px}
 #hl{width:min(48vw,230px)}
 #nm{font-size:18px;white-space:nowrap;text-shadow:2px 2px #000}
 .bar{position:relative;height:14px;background:#000a;border:2px solid #000;margin-top:3px}
@@ -31,19 +39,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gold{font-size:22px;color:var(--gold)}
 #mini{width:96px;height:96px;border:2px solid #000;background:#000;image-rendering:pixelated;display:block;margin:2px 0 2px auto}
 #mapn{font-size:16px}
-#menu{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 82px);display:none;gap:6px}
+#menu{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 82px);display:none;gap:6px}
 #menu button{width:46px;height:46px;font-size:22px;border:2px solid var(--edge);background:#3a2c20e6;border-radius:8px;box-shadow:inset 0 -3px #0006}
 #menu button.off{opacity:.3}
-#btns{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:180px;height:180px;display:none}
+#btns{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:180px;height:180px;display:none}
 #btns button{position:absolute;border-radius:50%;border:3px solid var(--edge);background:#5a2a20d9;box-shadow:inset 0 -5px #0007;touch-action:none}
 #bAtk{right:0;bottom:0;width:92px;height:92px;font-size:38px}
 #bSk{right:100px;bottom:4px;width:64px;height:64px;font-size:26px;background:#203a6ad9!important}
 #bPot{right:18px;bottom:102px;width:58px;height:58px;font-size:24px;background:#3a5a2ad9!important}
 #bPot b,#bSk b{position:absolute;right:-4px;bottom:-4px;font-size:15px;background:#000;border-radius:6px;padding:0 4px}
 #bSk.low{opacity:.45}
-#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 140px);width:min(70vw,360px);display:none;text-align:center;text-shadow:2px 2px #000;pointer-events:none}
+#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);width:min(40vw,360px);display:none;text-align:center;text-shadow:2px 2px #000;pointer-events:none}
 #bossbar .bar{height:12px}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 210px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;width:92vw}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;width:min(52vw,460px)}
 #toasts div{background:#000c;border:2px solid var(--gold);padding:4px 10px;font-size:18px;text-align:center;animation:tf 3.2s forwards}
 @keyframes tf{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 </style>
@@ -74,7 +82,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card button{width:100%;min-height:44px;border:2px solid var(--edge);background:#7a3a26;font-size:20px}
 .card .del{background:none;border:0;min-height:30px;font-size:15px;opacity:.6;text-decoration:underline}
 .how{margin-top:12px;font-size:17px;opacity:.85;text-align:left}
+#title{touch-action:pan-y}#pbody{touch-action:pan-y}
+@media (max-height:500px){#title{justify-content:flex-start}#title .box{max-width:760px;padding:10px 14px}#title h1{font-size:22px;line-height:1.2}#title p{font-size:17px;margin-bottom:6px}.card{padding:4px}.card img{width:48px}.card small{min-height:0;font-size:15px}.card button{min-height:40px}.how{font-size:15px;margin-top:6px}}
+#rot{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d0a08;text-align:center;padding:24px;font-size:22px}
+#rot div{font-size:64px;animation:rt 1.6s ease-in-out infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style>
+<div id="rot"><div>📱</div><b>Girá el celular</b><span>VindicAR se juega en horizontal</span></div>
 <div id="title"><div class="box">
   <h1>Vindic<span style="color:#74acdf">AR</span></h1>
   <p>Un RPG de bolsillo, de Santa Cruz a Misiones</p>
@@ -282,7 +297,8 @@ function spawnAll(){ents=[];const far=map.reach.filter(i=>Math.hypot(i%MS-CX,(i/
 function spawnChests(){chests=[];const far=map.reach.filter(i=>Math.hypot(i%MS-CX,(i/MS|0)-CY)>6);for(let k=0;k<5;k++){const i=far[rint(far.length)];chests.push({x:(i%MS+.5)*TS,y:((i/MS|0)+.5)*TS,seen:false,open:false})}}
 function enterMap(ri){map=genMap(ri);S.cur=ri;projs=[];fx=[];texts=[];drops=[];spawnAll();spawnChests();pl.x=(CX+.5)*TS;pl.y=(CY+1.5)*TS;pl.hp=pl.st.hp;pl.mp=pl.st.mp;save();
  toast(`📍 ${REG[ri].n} — ${REG[ri].sub}`);const nb=ents.filter(e=>e.boss).length;toast(`⚠️ ${nb==1?'Hay 1 jefe suelto':'Hay 2 jefes sueltos'} en la zona`)}
-function startGame(cls){const o=lsGet('la_rpg_'+cls);S=o?migrate(o):newSave(cls);pl={x:0,y:0,hp:1,mp:0,acd:0,skcd:0,potcd:0,fx:1,fy:0,face:1,sw:0,walk:0,moving:false,hurt:0,deadT:0};
+function goLandscape(){if(!matchMedia('(pointer:coarse)').matches)return;try{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){const p=rq.call(el);if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
+function startGame(cls){goLandscape();const o=lsGet('la_rpg_'+cls);S=o?migrate(o):newSave(cls);pl={x:0,y:0,hp:1,mp:0,acd:0,skcd:0,potcd:0,fx:1,fy:0,face:1,sw:0,walk:0,moving:false,hurt:0,deadT:0};
  rebuildPl();pl.hp=pl.st.hp;$('#title').style.display='none';['#hud','#menu'].forEach(s=>$(s).style.display='flex');$('#btns').style.display='block';
  $('#bAtk').textContent=CL[cls].ic;state='play';enterMap(S.cur||0)}
 
@@ -437,7 +453,8 @@ function updHud(){const st=pl.st;$('#nm').textContent=`${CL[S.cls].n} · Nv ${S.
  mctx.fillStyle='#fff';mctx.fillRect(pl.x*k-2,pl.y*k-2,4,4);
  const bb=$('#bossbar');if(b){bb.style.display='block';$('#bossn').textContent=`${b.name} · Nv ${b.L}`;$('#bossb').style.width=(100*b.hp/b.max)+'%'}else bb.style.display='none'}
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state=='play'){if(!paused)update(dt);render();hudT-=dt;if(hudT<=0){hudT=.1;updHud()}}requestAnimationFrame(loop)}
+const portraitMQ=matchMedia('(orientation:portrait) and (pointer:coarse)');
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state=='play'){if(!paused&&!portraitMQ.matches)update(dt);render();hudT-=dt;if(hudT<=0){hudT=.1;updHud()}}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- Avisos ---------- */
@@ -510,6 +527,12 @@ let delAsk=-1;
 $('#cls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.c!=null)startGame(+b.dataset.c);
  else if(b.dataset.del!=null){const i=+b.dataset.del;if(delAsk===i){lsDel('la_rpg_'+i);delAsk=-1;showTitle()}else{delAsk=i;b.textContent='¿Seguro? tocá de nuevo'}}});
+/* ---------- Sin zoom ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<320&&!e.target.closest('button'))e.preventDefault();lastTouch=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 showTitle();
 }
 </script>
