@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>VindicAR 3D</title>
+<meta name="claude:search" content="Muestra del estilo 3D low-poly en colores pastel para el juego VindicAR: un pueblo de la estepa de Santa Cruz con un guerrero, un guanaco, un pingüino y una liebre, vistos con cámara isométrica.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cde9f2;font-family:"Baloo 2",sans-serif;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.orb{width:56px;height:56px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px #0003;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;text-shadow:0 1px 2px #0005}
+.hp{background:radial-gradient(circle at 35% 30%,#ffb3b3,#f27b86)}.mp{background:radial-gradient(circle at 35% 30%,#bfe0ff,#7aa8f0)}
+#tag{position:fixed;top:10px;right:14px;color:#5a4a6a;font-weight:800;font-size:20px;text-shadow:0 1px 0 #fff}
+#note{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#ffffffd0;color:#5a4a6a;padding:4px 14px;border-radius:14px;font-weight:600;font-size:15px}
+.lbl{position:fixed;transform:translate(-50%,-100%);color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 2px #5a4a6a,0 0 4px #5a4a6a;pointer-events:none;white-space:nowrap}
+.lbl i{display:block;height:5px;background:#fff;border-radius:3px;margin-top:2px}.lbl i b{display:block;height:100%;width:70%;background:#f27b86;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="hud"><div class="orb hp">214</div><div class="orb mp">49</div></div>
+<div id="tag">$ 120 · Santa Cruz</div>
+<div id="note">Muestra del estilo 3D low-poly pastel</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#cde9f2');sc.fog=new THREE.Fog('#cde9f2',38,60);
+const a=W/H,s=4.6,cam=new THREE.OrthographicCamera(-s*a,s*a,s,-s,.1,200);cam.position.set(20,19,20);cam.lookAt(0,0,0);
+sc.add(new THREE.HemisphereLight('#fff8ee','#b8a2cc',.5));
+const sun=new THREE.DirectionalLight('#fff1dc',.72);sun.position.set(10,22,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});sun.shadow.radius=4;sc.add(sun);
+const mat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+function M(geo,c,x,y,z,p,rx,ry,rz){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;m.castShadow=m.receiveShadow=true;(p||sc).add(m);return m}
+const G=(...k)=>{const g=new THREE.Group();g.position.set(...k);sc.add(g);return g};
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),sph=(r,d)=>new THREE.IcosahedronGeometry(r,d||1),cyl=(t,b,h,n)=>new THREE.CylinderGeometry(t,b,h,n||7),cone=(r,h,n)=>new THREE.ConeGeometry(r,h,n||6);
+let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// suelo low-poly con colores por cara
+const gg=new THREE.PlaneGeometry(44,44,44,44).toNonIndexed();gg.rotateX(-Math.PI/2);const P=gg.attributes.position,cols=[];
+const water=(x,z)=>x+z*.8<-6.5||(x>5.5&&z<-3.5);
+for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,water(x,z)?-.7:(Math.sin(x*.7)*Math.cos(z*.6))*.12+(Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1)*.1)}
+for(let i=0;i<P.count;i+=3){const x=(P.getX(i)+P.getX(i+1)+P.getX(i+2))/3,z=(P.getZ(i)+P.getZ(i+1)+P.getZ(i+2))/3;let c;
+ const town=Math.abs(x)<4.6&&Math.abs(z)<3.6,path=Math.abs(z)<.8||Math.abs(x)<.8;
+ if(water(x,z))c=new THREE.Color('#d9c48e');else if(town)c=new THREE.Color(rnd()<.5?'#e6cdb0':'#dcc2a4');else if(path)c=new THREE.Color('#e8c08e');else c=new THREE.Color(rnd()<.6?'#ecd08a':rnd()<.5?'#e2c37a':'#cfd88a');
+ for(let k=0;k<3;k++)cols.push(c.r,c.g,c.b)}
+gg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));gg.computeVertexNormals();
+const ground=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));ground.receiveShadow=true;sc.add(ground);
+const wat=new THREE.Mesh(new THREE.PlaneGeometry(44,44),new THREE.MeshPhongMaterial({color:'#7cc6e6',transparent:true,opacity:.9,shininess:80,specular:'#ffffff'}));wat.rotation.x=-Math.PI/2;wat.position.y=-.35;sc.add(wat);
+// rocas, coirón y arbustos
+for(const [x,z,k] of [[-6,-1.5,1.1],[-6.8,.3,.8],[6,3.5,1.3],[5,5,.7],[-2.5,6.5,1],[7.5,-2,.9]]){const m=M(new THREE.DodecahedronGeometry(k,0),'#b9b0d2',x,k*.45,z);m.scale.y=.7;m.rotation.y=rnd()*3}
+for(const [x,z] of [[-4.5,4.5],[3.5,6.8],[-7,4],[8,1.5],[1.5,-6.5],[-5.5,-5],[6.5,-4.5],[-1,8]]){const g=G(x,0,z);for(let i=0;i<9;i++){const b=M(cone(.07,.9+rnd()*.5,4),'#e8c860',(rnd()-.5)*.4,.45,(rnd()-.5)*.4,g);b.rotation.z=(rnd()-.5)*.9;b.rotation.x=(rnd()-.5)*.9}}
+for(const [x,z] of [[-3.5,-5.5],[4.5,6],[7,6.5],[-8,-3]]){const g=G(x,0,z);for(let i=0;i<4;i++)M(sph(.42+rnd()*.2,0),'#8fcf8a',(rnd()-.5)*.8,.4+rnd()*.25,(rnd()-.5)*.8,g)}
+// casas
+function house(x,z,ry){const g=G(x,0,z);g.rotation.y=ry;M(box(2.6,1.6,2.2),'#fbe9d2',0,.8,0,g);const roof=new THREE.CylinderGeometry(1.45,1.45,3,3);roof.rotateZ(Math.PI/2);const rm=M(roof,'#f4a5a0',0,2.05,0,g);rm.rotation.x=Math.PI/2*0;rm.scale.set(1,.75,1);
+ M(box(.6,1,.05),'#b98a6a',-.4,.5,1.11,g);M(box(.5,.45,.05),'#ffe6a0',.6,.95,1.11,g)}
+house(-3,-2.4,0);house(-3.2,2.6,Math.PI/2);
+// puesto del mercado
+{const g=G(1.2,0,-2.8);M(box(2.6,.8,.8),'#d9a77c',0,.4,0,g);for(const [x,z] of [[-1.25,-.35],[1.25,-.35],[-1.25,.35],[1.25,.35]])M(cyl(.05,.05,1.9,5),'#b3876a',x,.95,z,g);
+ for(let i=0;i<6;i++)M(box(.47,.06,1.1),i%2?'#ffffff':'#f49aa0',-1.17+i*.47,1.9,0,g,.25);
+ for(const [x,c] of [[-.7,'#ffd27a'],[0,'#b9e39a'],[.7,'#ff9f8a']])M(sph(.16,0),c,x,.9,0,g)}
+// bandera
+{const g=G(4,0,-2.2);M(cyl(.05,.05,3.2,6),'#e8e8f0',0,1.6,0,g);M(box(1.1,.2,.03),'#a7d3f5',.56,3.0,0,g);M(box(1.1,.2,.03),'#ffffff',.56,2.8,0,g);M(box(1.1,.2,.03),'#a7d3f5',.56,2.6,0,g);M(sph(.07,0),'#ffd36a',.56,2.8,.03,g)}
+// cofre
+{const g=G(-1.6,0,4.4);g.rotation.y=.4;M(box(.8,.5,.55),'#e0a878',0,.25,0,g);M(box(.84,.18,.58),'#cf946a',0,.58,0,g);M(box(.12,.3,.6),'#ffd36a',0,.4,0,g)}
+// guerrero
+const hero=G(0,0,1.3);hero.rotation.y=Math.PI*.25;
+{const g=hero;M(box(.22,.6,.24),'#9b8bb8',-.14,.3,0,g);M(box(.22,.6,.24),'#9b8bb8',.14,.3,0,g);M(box(.25,.16,.32),'#8a6d5a',-.14,.08,.04,g);M(box(.25,.16,.32),'#8a6d5a',.14,.08,.04,g);
+ M(box(.62,.7,.4),'#f28b8f',0,.95,0,g);M(box(.64,.12,.42),'#ffd36a',0,.66,0,g);M(box(.5,.4,.42),'#dfe5f2',0,1.1,.02,g);
+ M(sph(.18,0),'#dfe5f2',-.4,1.25,0,g);M(sph(.18,0),'#dfe5f2',.4,1.25,0,g);M(box(.66,.9,.06),'#e8747c',0,.9,-.24,g,.1);
+ M(sph(.27,1),'#ffd9c0',0,1.6,0,g);const hel=new THREE.SphereGeometry(.3,8,6,0,Math.PI*2,0,Math.PI/2);M(hel,'#dfe5f2',0,1.64,0,g);M(cone(.08,.35,5),'#ff9aa2',0,2.0,-.05,g,-.4);
+ M(box(.05,.05,.05),'#3a3050',.1,1.6,.25,g);M(box(.05,.05,.05),'#3a3050',-.1,1.6,.25,g);
+ const sw=new THREE.Group();sw.position.set(.48,.9,.1);sw.rotation.x=-.9;g.add(sw);M(box(.08,.85,.04),'#eef3fb',0,.55,0,sw);M(box(.3,.06,.08),'#ffd36a',0,.12,0,sw);M(box(.06,.22,.06),'#a97e60',0,0,0,sw)}
+// guanaco
+function guanaco(x,z,ry){const g=G(x,0,z);g.rotation.y=ry;const c='#ecb98c',b='#fff0df';
+ for(const [lx,lz] of [[-.45,-.18],[-.45,.18],[.45,-.18],[.45,.18]])M(cyl(.07,.06,.8,5),c,lx,.4,lz,g);
+ const bd=M(sph(.5,1),c,0,1.0,0,g);bd.scale.set(1.45,.75,.8);const bl=M(sph(.42,1),b,0,.88,0,g);bl.scale.set(1.2,.5,.7);
+ const nk=M(cyl(.11,.14,1.0,6),c,.62,1.5,0,g,0,0,-.35);M(box(.42,.24,.24),c,.88,1.98,0,g);M(box(.2,.16,.2),b,1.08,1.94,0,g);
+ M(cone(.06,.22,4),c,.78,2.18,.08,g);M(cone(.06,.22,4),c,.78,2.18,-.08,g);M(box(.05,.05,.05),'#3a3050',.98,2.04,.12,g);M(box(.05,.05,.05),'#3a3050',.98,2.04,-.12,g);M(sph(.12,0),c,-.72,1.1,0,g);return g}
+const gu=guanaco(3.6,.6,-2.6);
+// pingüino
+{const g=G(-2.6,0,-.2);g.rotation.y=.9;const bd=M(sph(.42,1),'#4d5878',0,.6,0,g);bd.scale.set(.85,1.25,.8);const bl=M(sph(.34,1),'#ffffff',0,.56,.12,g);bl.scale.set(.75,1.1,.6);
+ M(sph(.27,1),'#4d5878',0,1.15,0,g);M(cone(.07,.25,4),'#ffb36a',0,1.13,.3,g,Math.PI/2);M(box(.15,.05,.2),'#ffb36a',-.12,.03,.08,g);M(box(.15,.05,.2),'#ffb36a',.12,.03,.08,g);
+ M(box(.05,.05,.05),'#ffffff',.1,1.2,.22,g);M(box(.05,.05,.05),'#ffffff',-.1,1.2,.22,g);M(box(.08,.4,.25),'#3f4864',-.36,.62,0,g,0,0,.3);M(box(.08,.4,.25),'#3f4864',.36,.62,0,g,0,0,-.3)}
+// liebre
+{const g=G(1.6,0,3.6);g.rotation.y=-.6;const bd=M(sph(.3,1),'#d9b694',0,.32,0,g);bd.scale.set(1.3,.9,.9);M(sph(.2,1),'#d9b694',.36,.52,0,g);
+ const e1=M(cyl(.05,.06,.55,5),'#d9b694',.3,.88,.06,g,0,0,.3);const e2=M(cyl(.05,.06,.55,5),'#d9b694',.3,.88,-.06,g,0,0,.2);M(sph(.1,0),'#ffffff',-.4,.38,0,g);M(box(.04,.04,.04),'#3a3050',.5,.56,.1,g)}
+// etiqueta y fogón
+const lbl=document.createElement('div');lbl.className='lbl';lbl.innerHTML='Guanaco · Nv 3<i><b></b></i>';document.body.appendChild(lbl);
+{const g=G(-.8,0,-2.6);M(cyl(.18,.28,.55,6),'#8f8ca6',0,.27,0,g);for(let i=0;i<3;i++){const f=M(cone(.18-i*.04,.5,5),i?'#ffe08a':'#ff9f6a',0,.75+i*.08,0,g);f.material.emissive=new THREE.Color(i?'#ffcc55':'#ff7a3a');f.material.emissiveIntensity=.8}
+ const pl=new THREE.PointLight('#ffb070',.7,6);pl.position.set(0,1.2,0);g.add(pl)}
+let t=0;function loop(){t+=.016;gu.position.x=3.6+Math.sin(t*.6)*.3;hero.children.forEach(()=>{});wat.position.y=-.35+Math.sin(t)*.02;
+ r.render(sc,cam);const v=new THREE.Vector3(gu.position.x+.6,2.6,gu.position.z).project(cam);lbl.style.left=((v.x+1)/2*W)+'px';lbl.style.top=((1-v.y)/2*H)+'px';requestAnimationFrame(loop)}
+loop();
+}
+</script>
+</body>
+</html>
