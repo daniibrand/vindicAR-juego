@@ -1,6 +1,6 @@
 # VindicAR
 
-RPG de acción en pixel art para celular, al estilo Diablo 2: guerrero, arquero o mago recorriendo 10 provincias argentinas de sur a norte.
+RPG de acción para celular, al estilo Diablo 2, en pixel art isométrico: guerrero, arquero o mago recorriendo 10 provincias argentinas de sur a norte.
 
 **Jugar:** https://daniibrand.github.io/vindicAR-juego/
 
@@ -10,5 +10,8 @@ RPG de acción en pixel art para celular, al estilo Diablo 2: guerrero, arquero 
 
 La partida se guarda en el navegador de cada jugador.
 
-**Prueba gráfica (estilo isométrico, tipo Diablo 2):** https://daniibrand.github.io/vindicAR-juego/hd/
-Comparte las partidas guardadas con la versión clásica.
+Otras versiones gráficas (comparten la partida guardada):
+- Clásica (pixel art simple): https://daniibrand.github.io/vindicAR-juego/clasico/
+- HD oscura: https://daniibrand.github.io/vindicAR-juego/hd/
+- Dibujo: https://daniibrand.github.io/vindicAR-juego/estilos/dibujo/
+- Muestra 3D: https://daniibrand.github.io/vindicAR-juego/estilos/3d/
