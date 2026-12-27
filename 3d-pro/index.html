@@ -44,6 +44,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bSk.low{opacity:.45}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;width:min(52vw,460px)}
 #toasts div{background:#0d0a08e6;border:1px solid #8a6a3a;padding:4px 10px;font-size:16px;text-align:center;animation:tf 3.2s forwards}
+#kmenu{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#000a}#kmenu.on{display:flex}
+.kbox{background:linear-gradient(#1f1812,#120d0a);border:2px solid var(--edge);box-shadow:0 0 0 2px #000,0 20px 60px #000;padding:14px 18px;width:min(92%,380px)}
+.kbox h2{margin:0 0 8px;font:700 24px Cinzel,serif;color:var(--gold);text-align:center}
+.krow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #3a2c1c}.krow span{flex:1}.krow kbd{min-width:74px;text-align:center;font:700 15px 'Alegreya Sans';background:#000;border:1px solid #8a6a3a;border-radius:4px;padding:4px 8px;color:#f0e0c0}
+.krow button,.kbtns button{min-height:40px;padding:0 12px;border:1px solid #8a6a3a;background:linear-gradient(#5a2a1c,#2a120c);color:#f0e0c0;border-radius:4px}.krow.wait kbd{color:#ffd040;border-color:#ffd040}
+#kmsg{display:block;margin:8px 0;opacity:.8;font-size:14px}.kbtns{display:flex;gap:8px;justify-content:flex-end}
 @keyframes tf{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:13px;text-shadow:0 0 3px #000,1px 1px 2px #000;white-space:nowrap;text-align:center}
@@ -72,7 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div><div id="orbs"><div class="orb"><i id="hpb"></i><span id="hpt"></span></div><div class="orb mp"><i id="mpb"></i><span id="mpt"></span></div></div><div id="nm"></div><div class="xp"><i id="xpb"></i></div></div>
   <div id="hr"><div id="gold"></div><canvas id="mini" width="96" height="96"></canvas><div>Santa Cruz · demo 3D</div></div>
 </div>
-<div id="menu"><button id="bCfg" aria-label="Calidad gráfica">⚙️</button><button id="bHome" aria-label="Volver al inicio">🏠</button></div>
+<div id="menu"><button id="bCfg" aria-label="Calidad gráfica">⚙️</button><button id="bHome" aria-label="Volver al inicio">🏠</button><button id="bKeys" aria-label="Configurar teclas">⌨️</button></div><div id="kmenu"><div class="kbox"><h2>Teclas</h2><div id="krows"></div><small id="kmsg">Tocá «Cambiar» y apretá la tecla nueva. Moverse: WASD o flechas.</small><div class="kbtns"><button id="kReset">Restablecer</button><button id="kClose">Listo</button></div></div></div>
 <div id="btns"><button id="bAtk" aria-label="Atacar"></button><button id="bSk" aria-label="Habilidad">✨</button><button id="bPot" aria-label="Poción">🧪<b id="potn">0</b></button></div>
 <div id="toasts"></div><div id="joy"><i></i></div>
 <div id="rot"><div style="font-size:56px">📱</div>Girá el celular<small style="font:16px 'Alegreya Sans'">VindicAR se juega en horizontal</small></div>
@@ -80,8 +86,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h1>Vindic<span style="color:#74acdf">AR</span> 3D</h1>
   <p>Demo con modelos animados · Santa Cruz de noche</p>
   <div class="cls" id="cls"></div>
-  <button id="qbtn" class="qb"></button>
-  <div class="how">🕹️ Arrastrá en la mitad izquierda para moverte. ⚔️ Mantené apretado para atacar. ✨ Habilidad. 🧪 Poción. En PC: WASD, espacio, E y Q. Cazá bichos, juntá pesos y encontrá al huemul ancestral.</div>
+  <button id="qbtn" class="qb"></button> <button id="kbtn" class="qb">⌨️ Teclas</button>
+  <div class="how">🕹️ Arrastrá en la mitad izquierda para moverte. ⚔️ Mantené apretado para atacar. ✨ Habilidad. 🧪 Poción. En PC: WASD para moverte y las teclas que elijas en ⌨️ Teclas (por defecto espacio, E y Q). Cazá bichos, juntá pesos y encontrá al huemul ancestral.</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -298,7 +304,7 @@ function update(dt){clock+=dt;uT.value=clock;
  const act=pl.hp>0&&ml>.05,R2=Math.SQRT1_2;let tvx=0,tvz=0;if(act){const wx=(jx+jy)*R2,wz=(jy-jx)*R2;tvx=wx*pl.st.spd;tvz=wz*pl.st.spd;pl.face=Math.atan2(wx,wz)}
  const k=Math.min(1,dt*(act?12:16));pl.vx+=(tvx-pl.vx)*k;pl.vz+=(tvz-pl.vz)*k;const sp=Math.hypot(pl.vx,pl.vz);pl.mv=Math.min(1,sp/pl.st.spd);if(sp>.05)moveBy(pl,pl.vx*dt,pl.vz*dt,.35);pl.ph+=dt*sp*2.2;
  if(sp>1&&Q>0&&rnd()<dt*8)emit(pl.x+(rnd()-.5)*.3,Hh(pl.x,pl.z)+.1,pl.z+(rnd()-.5)*.3,(rnd()-.5)*.6,.6,(rnd()-.5)*.6,.7,'#5a4a34',-.5);
- pl.acd-=dt;pl.skcd-=dt;pl.potcd-=dt;pl.hurt-=dt;pl.sw=Math.max(0,pl.sw-dt*3.5);if(atkHeld||keys.has(' '))attack();
+ pl.acd-=dt;pl.skcd-=dt;pl.potcd-=dt;pl.hurt-=dt;pl.sw=Math.max(0,pl.sw-dt*3.5);if(atkHeld||keys.has(KEYS.atk))attack();
  const town=Math.hypot(pl.x,pl.z)<9.5;if(pl.hp>0){pl.mp=Math.min(pl.st.mp,pl.mp+dt*(pl.st.mp*.04+1));pl.hp=Math.min(pl.st.hp,pl.hp+dt*pl.st.hp*(town?.2:.006))}else{deadT-=dt;if(deadT<=0){pl.x=0;pl.z=4;pl.hp=pl.st.hp;pl.mp=pl.st.mp;pl.h.dead=false;pl.h.busy=0;aPlay(pl.h,'Idle',.2)}}
  const py=Hh(pl.x,pl.z);pl.h.g.position.set(pl.x,py,pl.z);let df=pl.face-pl.h.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));pl.h.g.rotation.y+=df*Math.min(1,dt*14);animHuman(pl.h,dt,pl.mv);
  if(pl.h.glow)pl.h.glow.intensity=3+Math.sin(clock*7)*.8+(pl.sw>0?6:0);
@@ -358,7 +364,18 @@ function hold(el,on,off){el.addEventListener('touchstart',e=>{e.preventDefault()
 hold($('#bAtk'),()=>{atkHeld=true;attack()},()=>{atkHeld=false});hold($('#bSk'),skill);hold($('#bPot'),drink);
 $('#bCfg').onclick=()=>{Q=(Q+2)%3;applyQ();toast('⚙️ Gráficos: '+QN[Q])};$('#qbtn').onclick=()=>{Q=(Q+2)%3;applyQ()};
 $('#bHome').onclick=()=>{save();state='title';$('#title').style.display='flex';['#hud','#menu'].forEach(s=>$(s).style.display='none');$('#btns').style.display='none';showTitle()};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys.add(k);if(state!='play')return;if(k=='e')skill();else if(k=='q')drink();if(k==' '||k.startsWith('arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(kWait){e.preventDefault();setKey(k);return}if($('#kmenu').classList.contains('on')){if(k=='escape')closeKeys();return}keys.add(k);if(state!='play')return;if(k==KEYS.sk)skill();else if(k==KEYS.pot)drink();if(k==KEYS.atk||k==' '||k.startsWith('arrow'))e.preventDefault()});
+const KDEF={atk:' ',sk:'e',pot:'q'},KN={atk:'Atacar / disparar',sk:'Habilidad',pot:'Poción'},MOVEK=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
+let KEYS=Object.assign({},KDEF,lsGet('vr3d_keys')||{}),kWait=null,kPrev='title';
+const kName=k=>k==' '?'Espacio':k=='escape'?'Esc':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.length==1?k.toUpperCase():k.charAt(0).toUpperCase()+k.slice(1);
+function drawKeys(){$('#krows').innerHTML=Object.keys(KN).map(a=>`<div class="krow${kWait==a?' wait':''}"><span>${KN[a]}</span><kbd>${kWait==a?'…':kName(KEYS[a])}</kbd><button data-k="${a}">Cambiar</button></div>`).join('')}
+function setKey(k){const a=kWait;kWait=null;if(k=='escape'){$('#kmsg').textContent='Cambio cancelado.';drawKeys();return}if(MOVEK.includes(k)){$('#kmsg').textContent='Esa tecla se usa para moverse. Elegí otra.';drawKeys();return}
+ const other=Object.keys(KEYS).find(b=>b!=a&&KEYS[b]==k);if(other){KEYS[other]=KEYS[a];$('#kmsg').textContent=`Intercambiada con «${KN[other]}».`}else $('#kmsg').textContent='Guardado.';KEYS[a]=k;lsSet('vr3d_keys',KEYS);drawKeys()}
+function openKeys(){kPrev=state;if(state=='play')state='pause';keys.clear();atkHeld=false;kWait=null;$('#kmsg').textContent='Tocá «Cambiar» y apretá la tecla nueva. Moverse: WASD o flechas.';drawKeys();$('#kmenu').classList.add('on')}
+function closeKeys(){kWait=null;$('#kmenu').classList.remove('on');if(kPrev=='play')state='play'}
+$('#krows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;kWait=b.dataset.k;$('#kmsg').textContent='Apretá la tecla nueva (Esc cancela)…';drawKeys()});
+$('#kReset').onclick=()=>{KEYS=Object.assign({},KDEF);lsSet('vr3d_keys',KEYS);kWait=null;$('#kmsg').textContent='Teclas restablecidas.';drawKeys()};
+$('#kClose').onclick=closeKeys;$('#bKeys').onclick=openKeys;$('#kbtn').onclick=openKeys;
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();atkHeld=false;joy.id=null});
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
